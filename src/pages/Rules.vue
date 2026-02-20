@@ -11,18 +11,31 @@
           v-for="rule in rules"
           :key="rule.index"
           :class="['tab', { active: activeRule === rule.index }]"
-          @click="loadRuleContent(rule.index)"
+          @click="selectRule(rule.index)"
         >
           {{ rule.name }}
         </button>
       </div>
 
+      <!-- Subsections (if applicable) -->
+      <div v-if="currentRule?.subsections && currentRule.subsections.length" class="subtabs">
+        <button
+          v-for="subsection in currentRule.subsections"
+          :key="subsection.index"
+          :class="['subtab', { active: activeSubsection === subsection.index }]"
+          @click="loadRuleSection(subsection.index)"
+        >
+          {{ subsection.name }}
+        </button>
+      </div>
+
+      <!-- Content -->
       <div v-if="ruleContent" class="rule-content">
         <h2>{{ ruleContent.name }}</h2>
         <div class="markdown-content" v-html="formattedDescription"></div>
       </div>
 
-      <div v-else-if="activeRule" class="loading">
+      <div v-else-if="activeRule || activeSubsection" class="loading">
         <p>Loading rule content...</p>
       </div>
 
@@ -42,6 +55,8 @@ export default defineComponent({
   setup() {
     const rules = ref<any[]>([])
     const activeRule = ref('')
+    const activeSubsection = ref('')
+    const currentRule = ref<any>(null)
     const ruleContent = ref<any>(null)
 
     function formatMarkdown(text: string): string {
@@ -101,21 +116,43 @@ export default defineComponent({
         const res = await api.getRules()
         rules.value = res.results || []
         if (rules.value.length > 0) {
-          loadRuleContent(rules.value[0].index)
+          selectRule(rules.value[0].index)
         }
       } catch (e) {
         console.error('Failed to load rules', e)
       }
     })
 
-    async function loadRuleContent(index: string) {
+    async function selectRule(index: string) {
       activeRule.value = index
+      activeSubsection.value = ''
       ruleContent.value = null
       try {
-        const content = await api.getRule(index)
+        const rule = await api.getRule(index)
+        currentRule.value = rule
+        
+        // If rule has subsections, load the first one
+        if (rule.subsections && rule.subsections.length > 0) {
+          loadRuleSection(rule.subsections[0].index)
+        } else {
+          // Otherwise display the rule itself
+          ruleContent.value = rule
+        }
+      } catch (e) {
+        console.error('Failed to load rule', e)
+        currentRule.value = null
+        ruleContent.value = null
+      }
+    }
+
+    async function loadRuleSection(index: string) {
+      activeSubsection.value = index
+      ruleContent.value = null
+      try {
+        const content = await api.getRuleSection(index)
         ruleContent.value = content
       } catch (e) {
-        console.error('Failed to load rule content', e)
+        console.error('Failed to load rule section', e)
         ruleContent.value = null
       }
     }
@@ -123,8 +160,11 @@ export default defineComponent({
     return {
       rules,
       activeRule,
+      activeSubsection,
+      currentRule,
       ruleContent,
-      loadRuleContent,
+      selectRule,
+      loadRuleSection,
       formattedDescription
     }
   }
@@ -166,7 +206,7 @@ export default defineComponent({
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-bottom: 2rem;
+  margin-bottom: 1rem;
   border-bottom: 2px solid var(--neutral);
   padding-bottom: 0;
 }
@@ -200,6 +240,39 @@ export default defineComponent({
   right: 0;
   height: 2px;
   background: var(--primary);
+}
+
+.subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--neutral);
+  padding: 0 0 1rem 0;
+}
+
+.subtab {
+  padding: 0.75rem 1.25rem;
+  background: none;
+  border: none;
+  color: var(--neutral);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  white-space: nowrap;
+  border-radius: 4px 4px 0 0;
+}
+
+.subtab:hover {
+  background: var(--neutral-light);
+  color: var(--fg);
+}
+
+.subtab.active {
+  background: var(--primary);
+  color: white;
 }
 
 .rule-content {
@@ -285,6 +358,17 @@ export default defineComponent({
   font-size: 0.9rem;
 }
 
+.markdown-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+
+.markdown-content table td {
+  border: 1px solid var(--neutral);
+  padding: 0.5rem;
+}
+
 .loading,
 .empty-state {
   text-align: center;
@@ -305,6 +389,15 @@ export default defineComponent({
   .tab {
     padding: 0.75rem 1rem;
     font-size: 0.9rem;
+  }
+
+  .subtabs {
+    gap: 0.25rem;
+  }
+
+  .subtab {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
   }
 
   .rule-content {

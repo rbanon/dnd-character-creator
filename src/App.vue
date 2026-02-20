@@ -19,5 +19,5 @@ export default defineComponent({
 </script>
 
 <style scoped>
-main { padding: 1rem; max-width: 960px; margin: 0 auto; }
+main { padding: 1rem; max-width: 95%; margin: 0 auto; }
 </style>
