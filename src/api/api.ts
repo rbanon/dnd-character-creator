@@ -1,0 +1,25 @@
+const BASE = 'https://www.dnd5eapi.co/api/2014'
+
+async function fetchList(path: string) {
+  const res = await fetch(`${BASE}/${path}`)
+  if (!res.ok) throw new Error(`Fetch ${path} failed: ${res.status}`)
+  return res.json()
+}
+
+export async function getRaces() { return fetchList('races') }
+export async function getClasses() { return fetchList('classes') }
+export async function getAlignments() { return fetchList('alignments') }
+export async function getAlignment(index: string) { return fetchList(`alignments/${index}`) }
+export async function getLanguages() { return fetchList('languages') }
+export async function getLanguage(index: string) { return fetchList(`languages/${index}`) }
+export async function getSubclassesForClass(classIndex: string) {
+  return fetchList(`classes/${classIndex}/subclasses`)
+}
+export async function getRuleSections() { return fetchList('rule-section') }
+export async function getConditions() { return fetchList('conditions') }
+export async function getDamageTypes() { return fetchList('damage-types') }
+export async function getMagicSchools() { return fetchList('magic-schools') }
+export async function getRaceProficiencies(raceIndex: string) { return fetchList(`races/${raceIndex}/proficiencies`) }
+export async function getRaceTraits(raceIndex: string) { return fetchList(`races/${raceIndex}/traits`) }
+
+export default { getRaces, getClasses, getSubclassesForClass, getRuleSections, getConditions, getDamageTypes, getMagicSchools, getAlignments, getAlignment, getLanguages, getLanguage, getRaceProficiencies, getRaceTraits }

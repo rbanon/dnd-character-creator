@@ -1,50 +1,99 @@
+
 # [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!-- Character Creator (D&D) minimal constitution populated to match project -->
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Static-First
+Every feature should be usable with static hosting only; runtime must not
+require server-side rendering or custom backends.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Frameworked UX (Vue + TypeScript)
+Use Vue 3 (Composition API) with TypeScript for predictable reactivity and
+maintainable components. The app must still produce static assets suitable for
+simple hosts.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. API-Driven (Authoritative Data)
+The D&D 5e API is the authoritative source for rules and reference data; UI
+lists and lookups must be driven by API endpoints and cached client-side when
+appropriate.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Accessible & Minimal UI
+Form controls must be accessible, keyboard-navigable, and optimized for fast
+character creation flows with clear loading and error states.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Testable & Simple
+Prefer small, testable components and straightforward logic. Avoid needless
+complexity; document decisions and trade-offs.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Technology & Data (Constraints)
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- Tech stack: `Vue 3` (Composition API) + `TypeScript`.
+- Build: minimal `Vite` setup recommended, but app must run as static files.
+- Core API base: `https://www.dnd5eapi.co/api/2014`.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+API endpoints (index and reference)
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- `GET /races` — populate `Race` select.
+- `GET /classes` — populate `Class` select.
+- `GET /subclasses` — populate `Subclass` select (contextual to class).
+- `GET /alignments` — populate `Alignment` select (single choice); detail `/alignments/:index`.
+- `GET /languages` — populate `Languages` multiselect; detail `/languages/:index`.
+- `GET /subclasses` — populate `Subclass` select (contextual to class).
+- `GET /rule-section` — index of rule sections for reference browsing.
+- `GET /conditions/` — list of conditions (game mechanics reference).
+- `GET /damage-types/` — list of damage types (game mechanics reference).
+- `GET /magic-schools` — list of magic schools (game mechanics reference).
+
+Data mapping (UI → API)
+
+- `Name` (text): local only; optional `localStorage` persistence.
+- `Race` (select): consumes `/races`; store `name` and `index`/`url` for details.
+- `Class` (select): consumes `/classes`.
+- `Subclass` (select): consumes `/subclasses`; filter by selected `class` when
+	applicable; store `name`, `index`, `url`.
+- `Alignment` (select): consumes `/alignments` (store `name` and `index`/`url`).
+- `Languages` (multiselect): consumes `/languages` (store `name` and `index`/`url`).
+- `Rule Sections`: `/rule-section` index; fetch detail entries lazily to show
+	descriptions.
+- `Conditions`, `Damage Types`, `Magic Schools`: reference lists for the
+	in-app reference panel; store `name` and `index`/`url` for lazy fetch.
+
+Behavior & UX (requirements)
+
+-- On load: fetch core lists (`races`, `classes`) in parallel; also fetch
+	reference lists (`alignments`, `languages`, `conditions`, `damage-types`,
+	`magic-schools`, `rule-section`) in background; show a loading indicator.
+	Also fetch reference index lists (`conditions`, `damage-types`,
+	`magic-schools`, `rule-section`) in background; show a loading indicator.
+- Controls dependent on other data (e.g., `Subclass`) remain disabled until the
+	required data/context is available.
+- `Subclass` loading: recommended lazily on `Class` selection; prefetch option
+	configurable.
+- Selections show a compact summary (name + short description). Fetch detail
+	endpoints lazily when the user expands an entry or on first selection.
+- Provide a reference panel for `Rule Sections` and game mechanics lists with
+	search and filters to assist character-building decisions.
+- Show concise error banners for failed fetches with a `Retry` action.
+
+Security & Performance
+
+- Do not embed API keys (none required for the public D&D 5e API).
+- Cache API responses in memory; optionally persist indexes to `localStorage`
+	for faster reloads.
+
+## Development Workflow
+
+- Use small, focused commits; include a short PR description linking to this
+	constitution when changing behavior or adding endpoints.
+- Tests: unit-test core mapping and fetch logic where practical. Manual test
+	steps are acceptable for the static UI.
+- CI: optional; if added, ensure `vite build` and a basic lint step run.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+Amendments to this constitution require updating this file and a short note in
+the project changelog. Major changes (behavioral or API additions) should be
+documented in the PR body and approved by the maintainer.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.1 | **Ratified**: 2026-02-20 | **Last Amended**: 2026-02-20

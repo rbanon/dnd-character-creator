@@ -1,0 +1,9 @@
+* text=auto
+*.ts diff=typescript
+*.tsx diff=typescript
+*.vue text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+package-lock.json -text
+pnpm-lock.yaml -text
+yarn.lock -text

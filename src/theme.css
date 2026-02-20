@@ -1,0 +1,71 @@
+:root {
+  --primary: #6B46C1;
+  --secondary: #9F7AEA;
+  --accent: #805AD5;
+  --neutral-light: #F7FAFC;
+  --neutral: #E2E8F0;
+  --neutral-dark: #2D3748;
+  --background: #FFFFFF;
+  --text-on-bg: #0b1220;
+}
+
+/* Explicit light class to override prefers-color-scheme when user selects Light */
+.light {
+  --primary: #6B46C1;
+  --secondary: #9F7AEA;
+  --accent: #805AD5;
+  --neutral-light: #F7FAFC;
+  --neutral: #E2E8F0;
+  --neutral-dark: #2D3748;
+  --background: #FFFFFF;
+  --text-on-bg: #0b1220;
+}
+
+/* Classic mode (prefers-color-scheme: dark maps to classic by default) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #1A202C;
+    --text-on-bg: #E6EEF3;
+    --primary: #8A4BF3;
+  }
+}
+
+.classic {
+  --primary: #8A4BF3;
+  --secondary: #7C3AED;
+  --accent: #B794F4;
+  --neutral-light: #0b1220;
+  --neutral: #94A3B8;
+  --neutral-dark: #CBD5E1;
+  --background: #1A202C;
+  --text-on-bg: #E6EEF3;
+}
+
+/* Contrast theme (apply .contrast to body for high-contrast mode) */
+.contrast {
+  --primary: #4C51BF;
+  --secondary: #9F7AEA;
+  --accent: #E9D8FD;
+  --neutral-light: #FFFFFF;
+  --neutral: #000000;
+  --neutral-dark: #000000;
+  --background: #FFFFFF;
+  --text-on-bg: #000000;
+}
+
+/* Utility aliases: ensure aliases update when .dark or .mono classes are applied */
+:root, .classic, .contrast {
+  --bg: var(--background);
+  --fg: var(--text-on-bg);
+}
+
+/* Ensure explicit background/text when html has theme classes (higher specificity) */
+html.classic, html.contrast {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+html.classic body, html.contrast body {
+  background: var(--bg) !important;
+  color: var(--fg) !important;
+}
