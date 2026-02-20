@@ -315,7 +315,7 @@ export default defineComponent({
 }
 
 .wiki-container {
-  max-width: 1400px;
+  max-width: 60%;
   margin: 2rem auto;
   padding: 0 1rem;
 }
@@ -378,7 +378,7 @@ export default defineComponent({
 
 .selector select {
   width: 100%;
-  max-width: 400px;
+  max-width: 250px;
   padding: 0.75rem;
   border: 2px solid var(--primary);
   border-radius: 6px;

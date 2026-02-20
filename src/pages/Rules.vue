@@ -197,7 +197,7 @@ export default defineComponent({
 }
 
 .rules-container {
-  max-width: 1200px;
+  max-width: 75%;
   margin: 2rem auto;
   padding: 0 1rem;
 }

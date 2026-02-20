@@ -33,7 +33,7 @@ export default defineComponent({ name: 'Combat' })
 <style scoped>
 .combat-section {
   padding: 2rem 1rem;
-  max-width: 1200px;
+  max-width: 75%;
   margin: 0 auto;
 }
 

@@ -115,35 +115,103 @@
 
     <!-- Modal Overlay -->
     <div v-if="showSummary" class="modal-overlay" @click.self="showSummary = false">
-      <div class="modal-content">
+      <div class="modal-content modal-expanded">
         <div class="modal-header">
-          <h2>Character Summary</h2>
+          <h2>Full Character Summary</h2>
           <button type="button" class="close-btn" @click="showSummary = false">✕</button>
         </div>
         <div class="modal-body">
-          <div class="summary-row">
-            <span class="summary-label">Name:</span>
-            <span class="summary-value">{{ name || '-' }}</span>
+          <!-- Basic Info -->
+          <div class="summary-section">
+            <h3 class="section-title">Character Information</h3>
+            <div class="summary-row">
+              <span class="summary-label">Name:</span>
+              <span class="summary-value">{{ name || '-' }}</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">Alignment:</span>
+              <span class="summary-value">{{ findName(alignments, selected.alignment) }}</span>
+            </div>
+            <div class="summary-row" v-if="selected.languages.length">
+              <span class="summary-label">Languages:</span>
+              <span class="summary-value">{{ selected.languages.map(l => findName(languages, l)).join(', ') }}</span>
+            </div>
           </div>
-          <div class="summary-row">
-            <span class="summary-label">Race:</span>
-            <span class="summary-value">{{ findName(races, selected.race) }}</span>
+
+          <!-- Race Details -->
+          <div v-if="selected.race && fullRaceDetails" class="summary-section">
+            <h3 class="section-title">Race: {{ fullRaceDetails.name }}</h3>
+            <div class="summary-row">
+              <span class="summary-label">Size:</span>
+              <span class="summary-value">{{ fullRaceDetails.size }}</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">Speed:</span>
+              <span class="summary-value">{{ fullRaceDetails.speed }} ft.</span>
+            </div>
+            <div v-if="fullRaceDetails.age" class="summary-row">
+              <span class="summary-label">Age:</span>
+              <span class="summary-value">{{ fullRaceDetails.age }}</span>
+            </div>
+            <div v-if="fullRaceDetails.alignment" class="summary-row">
+              <span class="summary-label">Alignment:</span>
+              <span class="summary-value">{{ fullRaceDetails.alignment }}</span>
+            </div>
+            <div v-if="fullRaceDetails.ability_bonuses && fullRaceDetails.ability_bonuses.length" class="summary-subsection">
+              <strong class="subsection-label">Ability Bonuses:</strong>
+              <div class="bonus-list">
+                <div v-for="bonus in fullRaceDetails.ability_bonuses" :key="bonus.ability_score.index" class="bonus-item">
+                  {{ bonus.ability_score.name }}: +{{ bonus.bonus }}
+                </div>
+              </div>
+            </div>
+            <div v-if="fullRaceDetails.languages && fullRaceDetails.languages.length" class="summary-subsection">
+              <strong class="subsection-label">Known Languages:</strong>
+              <ul class="inline-list">
+                <li v-for="lang in fullRaceDetails.languages" :key="lang.index">{{ lang.name }}</li>
+              </ul>
+            </div>
+            <div v-if="fullRaceDetails.traits && fullRaceDetails.traits.length" class="summary-subsection">
+              <strong class="subsection-label">Traits:</strong>
+              <ul class="inline-list">
+                <li v-for="trait in fullRaceDetails.traits" :key="trait.index">{{ trait.name }}</li>
+              </ul>
+            </div>
+            <div v-if="raceProficiencies.length" class="summary-subsection">
+              <strong class="subsection-label">Proficiencies:</strong>
+              <ul class="inline-list">
+                <li v-for="prof in raceProficiencies" :key="prof.index">{{ prof.name }}</li>
+              </ul>
+            </div>
           </div>
-          <div class="summary-row">
-            <span class="summary-label">Class:</span>
-            <span class="summary-value">{{ findName(classes, selected.class) }}</span>
+
+          <!-- Class Details -->
+          <div v-if="selected.class && fullClassDetails" class="summary-section">
+            <h3 class="section-title">Class: {{ fullClassDetails.name }}</h3>
+            <div class="summary-row">
+              <span class="summary-label">Hit Die:</span>
+              <span class="summary-value">d{{ fullClassDetails.hit_die }}</span>
+            </div>
+            <div v-if="spellcasting" class="summary-subsection">
+              <strong class="subsection-label">Spellcasting Ability:</strong>
+              <p class="subsection-value">{{ spellcasting.spellcasting_ability?.name || 'N/A' }}</p>
+            </div>
+            <div v-if="classFeatures && classFeatures.length" class="summary-subsection">
+              <strong class="subsection-label">Class Features:</strong>
+              <ul class="inline-list">
+                <li v-for="feat in classFeatures.slice(0, 5)" :key="feat.index">{{ feat.name }}</li>
+              </ul>
+              <p v-if="classFeatures.length > 5" class="text-muted">+{{ classFeatures.length - 5 }} more</p>
+            </div>
           </div>
-          <div class="summary-row" v-if="selected.subclass">
-            <span class="summary-label">Subclass:</span>
-            <span class="summary-value">{{ findName(subclasses, selected.subclass) }}</span>
-          </div>
-          <div class="summary-row">
-            <span class="summary-label">Alignment:</span>
-            <span class="summary-value">{{ findName(alignments, selected.alignment) }}</span>
-          </div>
-          <div class="summary-row" v-if="selected.languages.length">
-            <span class="summary-label">Languages:</span>
-            <span class="summary-value">{{ selected.languages.map(l => findName(languages, l)).join(', ') }}</span>
+
+          <!-- Subclass Details -->
+          <div v-if="selected.subclass && subclassDetails" class="summary-section">
+            <h3 class="section-title">Subclass: {{ subclassDetails.name }}</h3>
+            <div v-if="subclassDetails.desc && subclassDetails.desc.length" class="subsection-description">
+              <p v-for="(d, idx) in subclassDetails.desc.slice(0, 3)" :key="idx">{{ d }}</p>
+              <p v-if="subclassDetails.desc.length > 3" class="text-muted">...</p>
+            </div>
           </div>
         </div>
         <div class="modal-footer">
@@ -173,6 +241,9 @@ export default defineComponent({
     const spellcasting = ref<any>(null)
     const subclassDetails = ref<any>(null)
     const showSummary = ref(false)
+    const fullRaceDetails = ref<any>(null)
+    const fullClassDetails = ref<any>(null)
+    const classFeatures = ref<any[]>([])
     const selected = ref({ race: '', class: '', subclass: '', alignment: '', languages: [] as string[] })
 
     function findName(list: any[], idx: string) {
@@ -196,19 +267,27 @@ export default defineComponent({
       if (!cls) { 
         subclasses.value = []
         spellcasting.value = null
+        fullClassDetails.value = null
+        classFeatures.value = []
         return 
       }
       try {
-        const [sRes, scRes] = await Promise.all([
+        const [sRes, scRes, dRes, fRes] = await Promise.all([
           api.getSubclassesForClass(cls),
-          api.getSpellcasting(cls)
+          api.getSpellcasting(cls),
+          api.getClassDetails(cls),
+          api.getClassFeatures(cls)
         ])
         subclasses.value = sRes.results || []
         spellcasting.value = scRes
+        fullClassDetails.value = dRes
+        classFeatures.value = fRes.results || []
       } catch (e) {
         console.error('Failed to load class data for', cls, e)
         subclasses.value = []
         spellcasting.value = null
+        fullClassDetails.value = null
+        classFeatures.value = []
       }
     })
 
@@ -216,19 +295,23 @@ export default defineComponent({
       if (!race) { 
         raceProficiencies.value = []
         raceTraits.value = []
+        fullRaceDetails.value = null
         return 
       }
       try {
-        const [pRes, tRes] = await Promise.all([
+        const [pRes, tRes, dRes] = await Promise.all([
           api.getRaceProficiencies(race),
-          api.getRaceTraits(race)
+          api.getRaceTraits(race),
+          api.getRaceDetails(race)
         ])
         raceProficiencies.value = pRes.results || []
         raceTraits.value = tRes.results || []
+        fullRaceDetails.value = dRes
       } catch (e) {
         console.error('Failed to load race proficiencies/traits for', race, e)
         raceProficiencies.value = []
         raceTraits.value = []
+        fullRaceDetails.value = null
       }
     })
 
@@ -252,7 +335,7 @@ export default defineComponent({
       }
     }
 
-    return { name, races, classes, alignments, languages, subclasses, raceProficiencies, raceTraits, spellcasting, subclassDetails, selected, showSummary, findName, onLanguageToggle }
+    return { name, races, classes, alignments, languages, subclasses, raceProficiencies, raceTraits, spellcasting, subclassDetails, selected, showSummary, findName, onLanguageToggle, fullRaceDetails, fullClassDetails, classFeatures }
   }
 })
 </script>
@@ -261,12 +344,12 @@ export default defineComponent({
 .character-form {
   margin: 0 auto;
   padding: 2rem 1rem;
-  max-width: 1400px;
+  max-width: 60%;
 }
 
 .form-container {
   display: grid;
-  grid-template-columns: 1fr 350px;
+  grid-template-columns: 1fr 400px;
   gap: 2rem;
   align-items: start;
 }
@@ -513,6 +596,10 @@ input[type="checkbox"] {
   animation: slideUp 0.3s ease-out;
 }
 
+.modal-content.modal-expanded {
+  max-width: 800px;
+}
+
 @keyframes slideUp {
   from {
     transform: translateY(20px);
@@ -555,6 +642,98 @@ input[type="checkbox"] {
 
 .modal-body {
   padding: 1.5rem;
+}
+
+.summary-section {
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 2px solid var(--neutral);
+}
+
+.summary-section:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.section-title {
+  margin: 0 0 1rem 0;
+  color: var(--primary);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.summary-subsection {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--neutral-light);
+}
+
+.subsection-label {
+  display: block;
+  color: var(--fg);
+  font-size: 0.95rem;
+  margin-bottom: 0.5rem;
+}
+
+.subsection-value {
+  margin: 0;
+  color: var(--neutral);
+  font-size: 0.9rem;
+}
+
+.subsection-description {
+  background: var(--bg-secondary);
+  padding: 1rem;
+  border-radius: 6px;
+  border-left: 3px solid var(--primary);
+  margin-top: 0.75rem;
+}
+
+.subsection-description p {
+  margin: 0 0 0.5rem 0;
+  color: var(--neutral);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.subsection-description p:last-child {
+  margin-bottom: 0;
+}
+
+.bonus-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.bonus-item {
+  padding: 0.5rem;
+  background: var(--bg-secondary);
+  border-radius: 4px;
+  color: var(--neutral);
+  font-size: 0.9rem;
+  border: 1px solid var(--neutral-light);
+}
+
+.inline-list {
+  margin: 0.5rem 0 0 0;
+  padding-left: 1.5rem;
+  color: var(--neutral);
+  font-size: 0.9rem;
+  list-style-type: disc;
+}
+
+.inline-list li {
+  margin-bottom: 0.35rem;
+}
+
+.text-muted {
+  color: var(--neutral-light);
+  font-size: 0.85rem;
+  font-style: italic;
+  margin: 0.5rem 0 0 0;
 }
 
 .summary-row {

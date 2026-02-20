@@ -39,7 +39,7 @@ export default defineComponent({ name: 'About' })
 <style scoped>
 .about-section {
   padding: 2rem 1rem;
-  max-width: 900px;
+  max-width: 75%;
   margin: 0 auto;
 }
 
