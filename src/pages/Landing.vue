@@ -3,64 +3,43 @@
     <div class="hero">
       <h1 class="hero-title">Create Your Legend</h1>
       <p class="hero-subtitle">Design your D&amp;D 5e character with precision and style</p>
+      <router-link to="/create" class="cta-button">Start Building</router-link>
     </div>
 
     <div class="featured-section">
-      <Card class="featured-card">
-        <template #title>
-          <i class="pi pi-sparkles"></i> Featured Character Builder
-        </template>
-        <template #content>
-          <p>Start your adventure by creating a unique character. Choose your race, class, alignment, and more from the comprehensive D&amp;D 5e database.</p>
-          <router-link to="/create" class="router-link">
-            <Button label="Start Building" icon="pi pi-play" class="mt-3 w-full" />
-          </router-link>
-        </template>
-      </Card>
+      <div class="featured-card">
+        <h2><i class="pi pi-sparkles"></i> Featured Character Builder</h2>
+        <p>Start your adventure by creating a unique character. Choose your race, class, alignment, and more from the comprehensive D&amp;D 5e database.</p>
+      </div>
     </div>
 
     <div class="quick-links">
-      <Card class="quick-card">
-        <template #title>
-          <i class="pi pi-book"></i> Rules Reference
-        </template>
+      <div class="quick-card">
+        <h3><i class="pi pi-book"></i> Rules Reference</h3>
         <p>Explore the complete D&amp;D 5e rules and mechanics to understand your character better.</p>
-        <router-link to="/rules">
-          <Button label="View Rules" text icon="pi pi-angle-right" icon-pos="right" />
-        </router-link>
-      </Card>
+        <router-link to="/rules">Learn More →</router-link>
+      </div>
 
-      <Card class="quick-card">
-        <template #title>
-          <i class="pi pi-shield"></i> Combat Tactics
-        </template>
+      <div class="quick-card">
+        <h3><i class="pi pi-shield"></i> Combat Tactics</h3>
         <p>Learn about combat mechanics, conditions, damage types, and magical schools.</p>
-        <router-link to="/combat">
-          <Button label="Combat Guide" text icon="pi pi-angle-right" icon-pos="right" />
-        </router-link>
-      </Card>
+        <router-link to="/combat">Combat Guide →</router-link>
+      </div>
 
-      <Card class="quick-card">
-        <template #title>
-          <i class="pi pi-info-circle"></i> About
-        </template>
+      <div class="quick-card">
+        <h3><i class="pi pi-info-circle"></i> About</h3>
         <p>Learn more about this character creator and the technologies behind it.</p>
-        <router-link to="/about">
-          <Button label="Learn More" text icon="pi pi-angle-right" icon-pos="right" />
-        </router-link>
-      </Card>
+        <router-link to="/about">Learn More →</router-link>
+      </div>
     </div>
   </div>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import Card from 'primevue/card'
-import Button from 'primevue/button'
 
 export default defineComponent({
-  name: 'Landing',
-  components: { Card, Button }
+  name: 'Landing'
 })
 </script>
 
@@ -73,7 +52,7 @@ export default defineComponent({
 
 .hero {
   text-align: center;
-  padding: 3rem 1rem 2rem;
+  padding: 4rem 1rem 3rem;
 }
 
 .hero-title {
@@ -87,7 +66,22 @@ export default defineComponent({
 .hero-subtitle {
   font-size: 1.25rem;
   color: var(--neutral);
-  margin: 0;
+  margin: 0 0 2rem 0;
+}
+
+.cta-button {
+  display: inline-block;
+  padding: 0.75rem 2rem;
+  background: var(--primary);
+  color: white;
+  text-decoration: none;
+  border-radius: 4px;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.cta-button:hover {
+  background: var(--secondary);
 }
 
 .featured-section {
@@ -95,48 +89,70 @@ export default defineComponent({
 }
 
 .featured-card {
-  margin: 0 auto;
   max-width: 600px;
+  margin: 0 auto;
+  background: var(--bg);
+  border: 1px solid var(--neutral);
+  border-radius: 8px;
+  padding: 2rem;
 }
 
-.featured-card :deep(.p-card-title) {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+.featured-card h2 {
+  margin: 0 0 1rem 0;
+  color: var(--fg);
   font-size: 1.25rem;
+}
+
+.featured-card h2 i {
+  margin-right: 0.5rem;
+}
+
+.featured-card p {
+  color: var(--neutral);
+  margin: 0;
 }
 
 .quick-links {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 1.5rem;
   margin-top: 3rem;
 }
 
 .quick-card {
+  background: var(--bg);
+  border: 1px solid var(--neutral);
+  border-radius: 8px;
+  padding: 1.5rem;
   display: flex;
   flex-direction: column;
 }
 
-.quick-card :deep(.p-card-content) {
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
+.quick-card h3 {
+  margin: 0 0 0.75rem 0;
+  color: var(--fg);
+  font-size: 1.1rem;
+}
+
+.quick-card h3 i {
+  margin-right: 0.5rem;
 }
 
 .quick-card p {
   color: var(--neutral);
-  flex-grow: 1;
   margin: 0 0 1rem 0;
+  flex-grow: 1;
 }
 
-.router-link {
+.quick-card a {
+  color: var(--primary);
   text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
 }
 
-.quick-card :deep(.p-button) {
-  justify-content: center;
-  margin-top: auto;
+.quick-card a:hover {
+  color: var(--secondary);
 }
 
 @media (max-width: 768px) {

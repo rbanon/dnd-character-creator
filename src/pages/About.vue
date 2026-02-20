@@ -4,10 +4,8 @@
       <h1>About This Creator</h1>
       <p>Learn about the technologies and vision behind this D&amp;D 5e character creator</p>
     </div>
-    <Card class="about-card">
-      <template #title>
-        <i class="pi pi-info-circle"></i> Project Overview
-      </template>
+    <div class="about-card">
+      <h2><i class="pi pi-info-circle"></i> Project Overview</h2>
       <div class="about-content">
         <h3>Modern Tech Stack</h3>
         <p>Built with the latest web technologies:</p>
@@ -15,11 +13,10 @@
           <li><strong>Vue 3</strong> - Progressive JavaScript framework</li>
           <li><strong>TypeScript</strong> - Type-safe development</li>
           <li><strong>Vite</strong> - Lightning-fast build tool</li>
-          <li><strong>PrimeVue</strong> - Premium Vue UI component library</li>
           <li><strong>D&amp;D 5e API</strong> - Official game data</li>
         </ul>
         <h3>Design Philosophy</h3>
-        <p>This creator aims to provide a sleek, modern interface for creating D&amp;D 5e characters. It combines beautiful UI design with comprehensive game mechanics pulled directly from the official API.</p>
+        <p>This creator aims to provide a clean, modern interface for creating D&amp;D 5e characters. It combines simple yet elegant UI design with comprehensive game mechanics pulled directly from the official API.</p>
         <h3>Features</h3>
         <ul>
           <li>Race and class selection with subclasses</li>
@@ -29,15 +26,14 @@
           <li>Responsive design for all devices</li>
         </ul>
       </div>
-    </Card>
+    </div>
   </section>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import Card from 'primevue/card'
 
-export default defineComponent({ name: 'About', components: { Card } })
+export default defineComponent({ name: 'About' })
 </script>
 
 <style scoped>
@@ -64,11 +60,21 @@ export default defineComponent({ name: 'About', components: { Card } })
   margin: 0;
 }
 
-.about-card :deep(.p-card-title) {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+.about-card {
+  background: var(--bg);
+  border: 1px solid var(--neutral);
+  border-radius: 8px;
+  padding: 2rem;
+}
+
+.about-card h2 {
+  margin: 0 0 1.5rem 0;
+  color: var(--fg);
   font-size: 1.25rem;
+}
+
+.about-card h2 i {
+  margin-right: 0.5rem;
 }
 
 .about-content h3 {

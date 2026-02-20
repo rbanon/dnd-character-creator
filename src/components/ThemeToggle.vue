@@ -1,22 +1,22 @@
 <template>
-  <Button
-    :icon="['fas', 'circle-half-stroke']"
-    @click="toggleTheme"
-    :title="`Toggle to ${nextTheme.label}`"
+  <button
     class="theme-toggle"
-    text
-    rounded
-  />
+    :title="`Toggle to ${nextTheme.label}`"
+    aria-label="Toggle theme"
+    @click="toggleTheme"
+  >
+    <FontAwesomeIcon :icon="faCircleHalfStroke" />
+  </button>
 </template>
 
 <script lang="ts">
 import { defineComponent, ref, computed, onMounted } from 'vue'
-import Button from 'primevue/button'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faCircleHalfStroke } from '@fortawesome/free-solid-svg-icons'
 
 export default defineComponent({
   name: 'ThemeToggle',
-  components: { Button },
+  components: { FontAwesomeIcon },
   setup() {
     const currentTheme = ref('classic')
     const themes = ['classic', 'contrast']
@@ -55,12 +55,20 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.theme-toggle :deep(.p-button) {
-  color: var(--fg) !important;
-  border: none !important;
+.theme-toggle {
+  background: transparent;
+  border: 1px solid var(--neutral);
+  color: var(--fg);
+  padding: 0.4rem 0.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.2s;
 }
-.theme-toggle :deep(.p-button:hover) {
-  background: var(--primary) !important;
-  color: white !important;
+
+.theme-toggle:hover {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
 }
 </style>

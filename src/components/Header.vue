@@ -1,53 +1,49 @@
 <template>
-  <Menubar :model="items" class="site-header">
-    <template #start>
-      <router-link to="/" class="logo"><FontAwesomeIcon :icon="faDiceD20" /> D&amp;D Creator</router-link>
-    </template>
-    <template #end>
+  <header class="site-header">
+    <div class="logo">
+      <router-link to="/">
+        <FontAwesomeIcon :icon="faDiceD20" /> D&amp;D Creator
+      </router-link>
+    </div>
+    <nav>
+      <router-link to="/create">Create</router-link>
+      <router-link to="/rules">Rules</router-link>
+      <router-link to="/combat">Combat</router-link>
+      <router-link to="/about">About</router-link>
+    </nav>
+    <div class="header-right">
       <ThemeToggle />
-    </template>
-  </Menubar>
+    </div>
+  </header>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import Menubar from 'primevue/menubar'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faDiceD20 } from '@fortawesome/free-solid-svg-icons'
 import ThemeToggle from './ThemeToggle.vue'
 
 export default defineComponent({
   name: 'Header',
-  components: { Menubar, FontAwesomeIcon, ThemeToggle },
+  components: { FontAwesomeIcon, ThemeToggle },
   setup() {
-    const items = [
-      { label: 'Create', icon: 'pi pi-fw pi-plus', to: '/create' },
-      { label: 'Rules', icon: 'pi pi-fw pi-book', to: '/rules' },
-      { label: 'Combat', icon: 'pi pi-fw pi-shield', to: '/combat' },
-      { label: 'About', icon: 'pi pi-fw pi-info-circle', to: '/about' }
-    ]
-    return { items, faDiceD20 }
+    return { faDiceD20 }
   }
 })
 </script>
 
 <style scoped>
-.site-header :deep(.p-menubar) {
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
   background: var(--bg);
-  border: none;
-  padding: 0.5rem 1rem;
+  color: var(--fg);
+  border-bottom: 1px solid var(--neutral);
 }
-.site-header :deep(.p-menubar .p-menubar-root-list > .p-menuitem > .p-menuitem-content) {
-  padding: 0.5rem 1rem;
-}
-.site-header :deep(.p-menubar .p-menuitem-link) {
-  color: var(--fg) !important;
-}
-.site-header :deep(.p-menubar .p-menuitem-link:hover) {
-  background: var(--primary) !important;
-  color: white !important;
-}
-.logo {
+
+.logo a {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -56,7 +52,30 @@ export default defineComponent({
   font-weight: 700;
   font-size: 1.25rem;
 }
-.logo:hover {
+
+.logo a:hover {
   color: var(--primary);
+}
+
+nav {
+  display: flex;
+  gap: 2rem;
+}
+
+nav a {
+  color: var(--fg);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+nav a:hover {
+  color: var(--primary);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 </style>

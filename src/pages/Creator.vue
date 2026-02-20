@@ -23,6 +23,9 @@ export default defineComponent({ components: { CharacterForm } })
 .page-header {
   text-align: center;
   margin-bottom: 2rem;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .page-header h1 {

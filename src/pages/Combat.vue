@@ -5,37 +5,29 @@
       <p>Combat mechanics, conditions, and tactical information</p>
     </div>
     <div class="combat-grid">
-      <Card class="combat-card">
-        <template #title>
-          <i class="pi pi-shield"></i> Conditions
-        </template>
+      <div class="combat-card">
+        <h3><i class="pi pi-shield"></i> Conditions</h3>
         <p>Learn about status effects and conditions that affect creatures during combat.</p>
-        <Message severity="info" text="Conditions reference coming soon." />
-      </Card>
-      <Card class="combat-card">
-        <template #title>
-          <i class="pi pi-bolt"></i> Damage Types
-        </template>
+        <div class="info-message">Coming soon</div>
+      </div>
+      <div class="combat-card">
+        <h3><i class="pi pi-bolt"></i> Damage Types</h3>
         <p>Understand the different damage types and their effects in combat.</p>
-        <Message severity="info" text="Damage types reference coming soon." />
-      </Card>
-      <Card class="combat-card">
-        <template #title>
-          <i class="pi pi-star"></i> Magic Schools
-        </template>
+        <div class="info-message">Coming soon</div>
+      </div>
+      <div class="combat-card">
+        <h3><i class="pi pi-star"></i> Magic Schools</h3>
         <p>Explore the eight schools of magic and their spell effects.</p>
-        <Message severity="info" text="Magic schools reference coming soon." />
-      </Card>
+        <div class="info-message">Coming soon</div>
+      </div>
     </div>
   </section>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import Card from 'primevue/card'
-import Message from 'primevue/message'
 
-export default defineComponent({ name: 'Combat', components: { Card, Message } })
+export default defineComponent({ name: 'Combat' })
 </script>
 
 <style scoped>
@@ -68,15 +60,34 @@ export default defineComponent({ name: 'Combat', components: { Card, Message } }
   gap: 1.5rem;
 }
 
-.combat-card :deep(.p-card-title) {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+.combat-card {
+  background: var(--bg);
+  border: 1px solid var(--neutral);
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.combat-card h3 {
+  margin: 0 0 0.75rem 0;
+  color: var(--fg);
   font-size: 1.1rem;
+}
+
+.combat-card h3 i {
+  margin-right: 0.5rem;
 }
 
 .combat-card p {
   color: var(--neutral);
   margin: 0 0 1rem 0;
+}
+
+.info-message {
+  background: var(--neutral-light);
+  padding: 0.75rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  color: var(--neutral-dark);
+  text-align: center;
 }
 </style>
