@@ -68,37 +68,50 @@
             </div>
           </fieldset>
         </div>
+
+        <div class="form-group full-width">
+          <button type="button" class="create-btn" @click="showSummary = true">Create Character</button>
+        </div>
       </div>
     </form>
 
-    <div class="summary-card">
-      <h2>Character Summary</h2>
-      <div class="summary">
-        <div class="summary-row">
-          <span class="summary-label">Name:</span>
-          <span class="summary-value">{{ name || '-' }}</span>
+    <!-- Modal Overlay -->
+    <div v-if="showSummary" class="modal-overlay" @click.self="showSummary = false">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Character Summary</h2>
+          <button type="button" class="close-btn" @click="showSummary = false">✕</button>
         </div>
-        <div class="summary-row">
-          <span class="summary-label">Race:</span>
-          <span class="summary-value">{{ findName(races, selected.race) }}</span>
+        <div class="modal-body">
+          <div class="summary-row">
+            <span class="summary-label">Name:</span>
+            <span class="summary-value">{{ name || '-' }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Race:</span>
+            <span class="summary-value">{{ findName(races, selected.race) }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Class:</span>
+            <span class="summary-value">{{ findName(classes, selected.class) }}</span>
+          </div>
+          <div class="summary-row" v-if="selected.subclass">
+            <span class="summary-label">Subclass:</span>
+            <span class="summary-value">{{ findName(subclasses, selected.subclass) }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Alignment:</span>
+            <span class="summary-value">{{ findName(alignments, selected.alignment) }}</span>
+          </div>
+          <div class="summary-row" v-if="selected.languages.length">
+            <span class="summary-label">Languages:</span>
+            <span class="summary-value">{{ selected.languages.map(l => findName(languages, l)).join(', ') }}</span>
+          </div>
         </div>
-        <div class="summary-row">
-          <span class="summary-label">Class:</span>
-          <span class="summary-value">{{ findName(classes, selected.class) }}</span>
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" @click="showSummary = false">Cancel</button>
+          <button type="button" class="btn-confirm">Confirm & Create</button>
         </div>
-        <div class="summary-row" v-if="selected.subclass">
-          <span class="summary-label">Subclass:</span>
-          <span class="summary-value">{{ findName(subclasses, selected.subclass) }}</span>
-        </div>
-        <div class="summary-row">
-          <span class="summary-label">Alignment:</span>
-          <span class="summary-value">{{ findName(alignments, selected.alignment) }}</span>
-        </div>
-        <div class="summary-row" v-if="selected.languages.length">
-          <span class="summary-label">Languages:</span>
-          <span class="summary-value">{{ selected.languages.map(l => findName(languages, l)).join(', ') }}</span>
-        </div>
-        <button class="create-btn">Create Character</button>
       </div>
     </div>
   </div>
@@ -119,6 +132,7 @@ export default defineComponent({
     const subclasses = ref<any[]>([])
     const raceProficiencies = ref<any[]>([])
     const raceTraits = ref<any[]>([])
+    const showSummary = ref(false)
     const selected = ref({ race: '', class: '', subclass: '', alignment: '', languages: [] as string[] })
 
     function findName(list: any[], idx: string) {
@@ -174,31 +188,26 @@ export default defineComponent({
       }
     }
 
-    return { name, races, classes, alignments, languages, subclasses, raceProficiencies, raceTraits, selected, findName, onLanguageToggle }
+    return { name, races, classes, alignments, languages, subclasses, raceProficiencies, raceTraits, selected, showSummary, findName, onLanguageToggle }
   }
 })
 </script>
 
 <style scoped>
 .character-form {
-  display: grid;
-  grid-template-columns: 1fr 350px;
-  gap: 2rem;
-  max-width: 1200px;
+  max-width: 800px;
   margin: 2rem auto;
   padding: 0 1rem;
 }
 
-.form-card,
-.summary-card {
+.form-card {
   background: var(--bg);
   border: 1px solid var(--neutral);
   border-radius: 8px;
   padding: 2rem;
 }
 
-.form-card h2,
-.summary-card h2 {
+.form-card h2 {
   margin: 0 0 1.5rem 0;
   color: var(--fg);
   font-size: 1.5rem;
@@ -280,17 +289,87 @@ select:focus {
   font-size: 0.9rem;
 }
 
-.summary-card {
-  grid-row: 1;
-  height: fit-content;
-  position: sticky;
-  top: 2rem;
+.create-btn {
+  width: 100%;
+  padding: 0.75rem;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background 0.2s;
 }
 
-.summary {
+.create-btn:hover {
+  background: var(--secondary);
+}
+
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
   display: flex;
-  flex-direction: column;
-  gap: 1rem;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: var(--bg);
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  max-width: 500px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--neutral);
+}
+
+.modal-header h2 {
+  margin: 0;
+  color: var(--fg);
+  font-size: 1.25rem;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  color: var(--neutral);
+  cursor: pointer;
+  font-size: 1.5rem;
+  padding: 0.25rem;
+  line-height: 1;
+  transition: color 0.2s;
+}
+
+.close-btn:hover {
+  color: var(--fg);
+}
+
+.modal-body {
+  padding: 1.5rem;
 }
 
 .summary-row {
@@ -298,7 +377,7 @@ select:focus {
   justify-content: space-between;
   gap: 1rem;
   font-size: 0.95rem;
-  padding: 0.5rem 0;
+  padding: 0.75rem 0;
   border-bottom: 1px solid var(--neutral);
 }
 
@@ -317,27 +396,47 @@ select:focus {
   flex: 1;
 }
 
-.create-btn {
-  width: 100%;
+.modal-footer {
+  display: flex;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--neutral);
+}
+
+.btn-cancel,
+.btn-confirm {
+  flex: 1;
   padding: 0.75rem;
-  margin-top: 1rem;
-  background: var(--primary);
-  color: white;
   border: none;
   border-radius: 4px;
   font-weight: 600;
   cursor: pointer;
   font-size: 1rem;
-  transition: background 0.2s;
+  transition: all 0.2s;
 }
 
-.create-btn:hover {
+.btn-cancel {
+  background: var(--neutral);
+  color: var(--fg);
+}
+
+.btn-cancel:hover {
+  background: var(--neutral-dark);
+  color: white;
+}
+
+.btn-confirm {
+  background: var(--primary);
+  color: white;
+}
+
+.btn-confirm:hover {
   background: var(--secondary);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 768px) {
   .character-form {
-    grid-template-columns: 1fr;
+    margin: 1rem auto;
   }
 
   .form-grid {
@@ -348,8 +447,8 @@ select:focus {
     grid-template-columns: 1fr;
   }
 
-  .summary-card {
-    position: static;
+  .modal-content {
+    width: 95%;
   }
 }
 </style>
