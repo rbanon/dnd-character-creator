@@ -16,3 +16,8 @@ package-lock.json
 /.pnp.*
 coverage/
 /.nyc_output/
+
+# SpecKit files
+.github/
+.specify/
+.vscode/
