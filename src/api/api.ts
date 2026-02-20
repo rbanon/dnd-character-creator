@@ -21,5 +21,13 @@ export async function getDamageTypes() { return fetchList('damage-types') }
 export async function getMagicSchools() { return fetchList('magic-schools') }
 export async function getRaceProficiencies(raceIndex: string) { return fetchList(`races/${raceIndex}/proficiencies`) }
 export async function getRaceTraits(raceIndex: string) { return fetchList(`races/${raceIndex}/traits`) }
+export async function getSpellcasting(classIndex: string) {
+  try {
+    return await fetchList(`classes/${classIndex}/spellcasting`)
+  } catch (e) {
+    return null
+  }
+}
+export async function getSubclassDetails(subclassIndex: string) { return fetchList(`subclasses/${subclassIndex}`) }
 
-export default { getRaces, getClasses, getSubclassesForClass, getRuleSections, getConditions, getDamageTypes, getMagicSchools, getAlignments, getAlignment, getLanguages, getLanguage, getRaceProficiencies, getRaceTraits }
+export default { getRaces, getClasses, getSubclassesForClass, getRuleSections, getConditions, getDamageTypes, getMagicSchools, getAlignments, getAlignment, getLanguages, getLanguage, getRaceProficiencies, getRaceTraits, getSpellcasting, getSubclassDetails }

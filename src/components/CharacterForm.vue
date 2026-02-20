@@ -1,79 +1,117 @@
 <template>
   <div class="character-form">
-    <form @submit.prevent class="form-card">
-      <h2>Create Your Character</h2>
-      <div class="form-grid">
-        <div class="form-group">
-          <label for="name">Character Name</label>
-          <input
-            id="name"
-            v-model="name"
-            type="text"
-            placeholder="Enter character name"
-          />
-        </div>
-
-        <div class="form-group">
-          <label for="race">Race</label>
-          <select id="race" v-model="selected.race">
-            <option value="">Select race</option>
-            <option v-for="r in races" :key="r.index" :value="r.index">{{ r.name }}</option>
-          </select>
-          <div class="info" v-if="raceProficiencies.length">
-            <strong>Proficiencies:</strong> {{ raceProficiencies.map(p => p.name).join(', ') }}
+    <div class="form-container">
+      <form @submit.prevent class="form-card">
+        <h2>Create Your Character</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="name">Character Name</label>
+            <input
+              id="name"
+              v-model="name"
+              type="text"
+              placeholder="Enter character name"
+            />
           </div>
-          <div class="info" v-if="raceTraits.length">
-            <strong>Traits:</strong> {{ raceTraits.map(t => t.name).join(', ') }}
+
+          <div class="form-group">
+            <label for="race">Race</label>
+            <select id="race" v-model="selected.race">
+              <option value="">Select race</option>
+              <option v-for="r in races" :key="r.index" :value="r.index">{{ r.name }}</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="class">Class</label>
+            <select id="class" v-model="selected.class">
+              <option value="">Select class</option>
+              <option v-for="c in classes" :key="c.index" :value="c.index">{{ c.name }}</option>
+            </select>
+          </div>
+
+          <div class="form-group" v-if="subclasses.length">
+            <label for="subclass">Subclass</label>
+            <select id="subclass" v-model="selected.subclass">
+              <option value="">Select subclass</option>
+              <option v-for="s in subclasses" :key="s.index" :value="s.index">{{ s.name }}</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="alignment">Alignment</label>
+            <select id="alignment" v-model="selected.alignment">
+              <option value="">Select alignment</option>
+              <option v-for="a in alignments" :key="a.index" :value="a.index">{{ a.name }}</option>
+            </select>
+          </div>
+
+          <div class="form-group full-width">
+            <fieldset class="languages">
+              <legend>Languages (choose up to 2)</legend>
+              <div class="language-list">
+                <label v-for="lg in languages" :key="lg.index" class="language-item">
+                  <input
+                    type="checkbox"
+                    :value="lg.index"
+                    :checked="selected.languages.includes(lg.index)"
+                    @change="onLanguageToggle(lg.index)"
+                    :disabled="selected.languages.length >= 2 && !selected.languages.includes(lg.index)"
+                  />
+                  {{ lg.name }}
+                </label>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="form-group full-width">
+            <button type="button" class="create-btn" @click="showSummary = true">Create Character</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="info-card">
+        <h3>Character Details</h3>
+        
+        <!-- Race Proficiencies and Traits -->
+        <div v-if="selected.race" class="card-section">
+          <h4>Race Info</h4>
+          <div v-if="raceProficiencies.length" class="info-group">
+            <strong>Proficiencies:</strong>
+            <ul class="list">
+              <li v-for="p in raceProficiencies" :key="p.index">{{ p.name }}</li>
+            </ul>
+          </div>
+          <div v-if="raceTraits.length" class="info-group">
+            <strong>Traits:</strong>
+            <ul class="list">
+              <li v-for="t in raceTraits" :key="t.index">{{ t.name }}</li>
+            </ul>
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="class">Class</label>
-          <select id="class" v-model="selected.class">
-            <option value="">Select class</option>
-            <option v-for="c in classes" :key="c.index" :value="c.index">{{ c.name }}</option>
-          </select>
+        <!-- Class Spellcasting -->
+        <div v-if="selected.class && spellcasting" class="card-section">
+          <h4>Spellcasting Info</h4>
+          <div class="info-group">
+            <strong>Spellcasting Ability:</strong>
+            <p>{{ spellcasting.spellcasting_ability?.name || 'N/A' }}</p>
+          </div>
         </div>
 
-        <div class="form-group" v-if="subclasses.length">
-          <label for="subclass">Subclass</label>
-          <select id="subclass" v-model="selected.subclass">
-            <option value="">Select subclass</option>
-            <option v-for="s in subclasses" :key="s.index" :value="s.index">{{ s.name }}</option>
-          </select>
+        <!-- Subclass Details -->
+        <div v-if="selected.subclass && subclassDetails" class="card-section">
+          <h4>Subclass: {{ subclassDetails.name }}</h4>
+          <div v-if="subclassDetails.desc" class="info-group">
+            <p v-for="(d, idx) in subclassDetails.desc" :key="idx" class="desc">{{ d }}</p>
+          </div>
         </div>
 
-        <div class="form-group">
-          <label for="alignment">Alignment</label>
-          <select id="alignment" v-model="selected.alignment">
-            <option value="">Select alignment</option>
-            <option v-for="a in alignments" :key="a.index" :value="a.index">{{ a.name }}</option>
-          </select>
-        </div>
-
-        <div class="form-group full-width">
-          <fieldset class="languages">
-            <legend>Languages (choose up to 2)</legend>
-            <div class="language-list">
-              <label v-for="lg in languages" :key="lg.index" class="language-item">
-                <input
-                  type="checkbox"
-                  :value="lg.index"
-                  :checked="selected.languages.includes(lg.index)"
-                  @change="onLanguageToggle(lg.index)"
-                  :disabled="selected.languages.length >= 2 && !selected.languages.includes(lg.index)"
-                />
-                {{ lg.name }}
-              </label>
-            </div>
-          </fieldset>
-        </div>
-
-        <div class="form-group full-width">
-          <button type="button" class="create-btn" @click="showSummary = true">Create Character</button>
+        <div v-if="!selected.race && !selected.class && !selected.subclass" class="empty-state">
+          <p>Select a race and class to see details</p>
         </div>
       </div>
-    </form>
+    </div>
 
     <!-- Modal Overlay -->
     <div v-if="showSummary" class="modal-overlay" @click.self="showSummary = false">
@@ -132,6 +170,8 @@ export default defineComponent({
     const subclasses = ref<any[]>([])
     const raceProficiencies = ref<any[]>([])
     const raceTraits = ref<any[]>([])
+    const spellcasting = ref<any>(null)
+    const subclassDetails = ref<any>(null)
     const showSummary = ref(false)
     const selected = ref({ race: '', class: '', subclass: '', alignment: '', languages: [] as string[] })
 
@@ -153,18 +193,31 @@ export default defineComponent({
     })
 
     watch(() => selected.value.class, async (cls) => {
-      if (!cls) { subclasses.value = [] ; return }
-      try {
-        const sRes = await api.getSubclassesForClass(cls)
-        subclasses.value = sRes.results || []
-      } catch (e) {
-        console.error('Failed to load subclasses for class', cls, e)
+      if (!cls) { 
         subclasses.value = []
+        spellcasting.value = null
+        return 
+      }
+      try {
+        const [sRes, scRes] = await Promise.all([
+          api.getSubclassesForClass(cls),
+          api.getSpellcasting(cls)
+        ])
+        subclasses.value = sRes.results || []
+        spellcasting.value = scRes
+      } catch (e) {
+        console.error('Failed to load class data for', cls, e)
+        subclasses.value = []
+        spellcasting.value = null
       }
     })
 
     watch(() => selected.value.race, async (race) => {
-      if (!race) { raceProficiencies.value = [] ; raceTraits.value = []; return }
+      if (!race) { 
+        raceProficiencies.value = []
+        raceTraits.value = []
+        return 
+      }
       try {
         const [pRes, tRes] = await Promise.all([
           api.getRaceProficiencies(race),
@@ -179,6 +232,17 @@ export default defineComponent({
       }
     })
 
+    watch(() => selected.value.subclass, async (subclass) => {
+      if (!subclass) { subclassDetails.value = null; return }
+      try {
+        const dRes = await api.getSubclassDetails(subclass)
+        subclassDetails.value = dRes
+      } catch (e) {
+        console.error('Failed to load subclass details for', subclass, e)
+        subclassDetails.value = null
+      }
+    })
+
     function onLanguageToggle(langIndex: string) {
       const idx = selected.value.languages.indexOf(langIndex)
       if (idx !== -1) {
@@ -188,16 +252,23 @@ export default defineComponent({
       }
     }
 
-    return { name, races, classes, alignments, languages, subclasses, raceProficiencies, raceTraits, selected, showSummary, findName, onLanguageToggle }
+    return { name, races, classes, alignments, languages, subclasses, raceProficiencies, raceTraits, spellcasting, subclassDetails, selected, showSummary, findName, onLanguageToggle }
   }
 })
 </script>
 
 <style scoped>
 .character-form {
-  max-width: 800px;
   margin: 2rem auto;
   padding: 0 1rem;
+  max-width: 1400px;
+}
+
+.form-container {
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  gap: 2rem;
+  align-items: start;
 }
 
 .form-card {
@@ -253,15 +324,6 @@ select:focus {
   box-shadow: 0 0 0 2px rgba(138, 75, 243, 0.1);
 }
 
-.info {
-  margin-top: 0.5rem;
-  padding: 0.5rem;
-  background: var(--neutral-light);
-  border-radius: 4px;
-  font-size: 0.85rem;
-  color: var(--neutral);
-}
-
 .languages {
   border: 1px solid var(--neutral);
   border-radius: 4px;
@@ -304,6 +366,88 @@ select:focus {
 
 .create-btn:hover {
   background: var(--secondary);
+}
+
+/* Info Card Styles */
+.info-card {
+  background: var(--bg);
+  border: 1px solid var(--neutral);
+  border-radius: 8px;
+  padding: 1.5rem;
+  max-height: 80vh;
+  overflow-y: auto;
+  position: sticky;
+  top: 2rem;
+}
+
+.info-card h3 {
+  margin: 0 0 1.5rem 0;
+  color: var(--fg);
+  font-size: 1.25rem;
+  border-bottom: 2px solid var(--primary);
+  padding-bottom: 0.75rem;
+}
+
+.card-section {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--neutral);
+}
+
+.card-section:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.card-section h4 {
+  margin: 0 0 0.75rem 0;
+  color: var(--fg);
+  font-size: 1rem;
+}
+
+.info-group {
+  margin-bottom: 0.75rem;
+}
+
+.info-group strong {
+  color: var(--fg);
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.list {
+  margin: 0;
+  padding-left: 1.5rem;
+  color: var(--neutral);
+  font-size: 0.9rem;
+}
+
+.list li {
+  margin-bottom: 0.35rem;
+}
+
+.desc {
+  margin: 0 0 0.5rem 0;
+  color: var(--neutral);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.desc:last-child {
+  margin-bottom: 0;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--neutral);
+  font-size: 0.9rem;
+}
+
+.empty-state p {
+  margin: 0;
 }
 
 /* Modal Styles */
@@ -432,6 +576,18 @@ select:focus {
 
 .btn-confirm:hover {
   background: var(--secondary);
+}
+
+@media (max-width: 1024px) {
+  .form-container {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .info-card {
+    position: static;
+    max-height: none;
+  }
 }
 
 @media (max-width: 768px) {
