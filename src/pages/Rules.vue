@@ -34,7 +34,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, ref, onMounted } from 'vue'
+import { defineComponent, ref, onMounted, computed } from 'vue'
 import api from '@/api/api'
 
 export default defineComponent({
@@ -44,73 +44,7 @@ export default defineComponent({
     const activeRule = ref('')
     const ruleContent = ref<any>(null)
 
-    onMounted(async () => {
-      try {
-        const res = await api.getRules()
-        rules.value = res.results || []
-        if (rules.value.length > 0) {
-          loadRuleContent(rules.value[0].index)
-        }
-      } catch (e) {
-        console.error('Failed to load rules', e)
-      }
-    })
-
-    async function loadRuleContent(index: string) {
-      activeRule.value = index
-      ruleContent.value = null
-      try {
-        const content = await api.getRuleSection(index)
-        ruleContent.value = content
-      } catch (e) {
-        console.error('Failed to load rule content', e)
-        ruleContent.value = null
-      }
-    }
-
     function formatMarkdown(text: string): string {
-      if (!text) return ''
-      
-      // Convert markdown code style to HTML
-      let html = text
-        .replace(/\n/g, '<br/>')
-        .replace(/#### (.+?)<br\/>/g, '<h4>$1</h4>')
-        .replace(/### (.+?)<br\/>/g, '<h3>$1</h3>')
-        .replace(/## (.+?)<br\/>/g, '<h2>$1</h2>')
-        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-        .replace(/- (.+?)<br\/>/g, '<li>$1</li>')
-        .replace(/<li>(.+?)<\/li>(<br\/>)*(<li>|<h|$)/g, (match, p1, p2, p3) => {
-          return `<li>${p1}</li>${p3 === '<li>' ? '' : '<br/>'}`
-        })
-
-      // Wrap consecutive list items in <ul>
-      html = html.replace(/(<li>.+?<\/li>)+/g, (match) => `<ul>${match}</ul>`)
-      
-      // Fix tables
-      html = html.replace(/\| .+? \|/g, (match) => {
-        const cells = match.split('|').filter((c) => c.trim())
-        return `<tr>${cells.map((c) => `<td>${c.trim()}</td>`).join('')}</tr>`
-      })
-
-      return html
-    }
-
-    return {
-      rules,
-      activeRule,
-      ruleContent,
-      loadRuleContent,
-      formattedDescription: ref('') as any
-    }
-  },
-  computed: {
-    formattedDescription(): string {
-      if (!this.ruleContent?.desc) return ''
-      return this.formatMarkdown(this.ruleContent.desc)
-    }
-  },
-  methods: {
-    formatMarkdown(text: string): string {
       if (!text) return ''
       
       let html = text
@@ -155,6 +89,43 @@ export default defineComponent({
       html = html.replace(/<br\/>\s*<br\/>/g, '<br/>')
 
       return html
+    }
+
+    const formattedDescription = computed(() => {
+      if (!ruleContent.value?.desc) return ''
+      return formatMarkdown(ruleContent.value.desc)
+    })
+
+    onMounted(async () => {
+      try {
+        const res = await api.getRules()
+        rules.value = res.results || []
+        if (rules.value.length > 0) {
+          loadRuleContent(rules.value[0].index)
+        }
+      } catch (e) {
+        console.error('Failed to load rules', e)
+      }
+    })
+
+    async function loadRuleContent(index: string) {
+      activeRule.value = index
+      ruleContent.value = null
+      try {
+        const content = await api.getRule(index)
+        ruleContent.value = content
+      } catch (e) {
+        console.error('Failed to load rule content', e)
+        ruleContent.value = null
+      }
+    }
+
+    return {
+      rules,
+      activeRule,
+      ruleContent,
+      loadRuleContent,
+      formattedDescription
     }
   }
 })
