@@ -1,26 +1,31 @@
 <template>
-  <div class="theme-toggle" role="toolbar" aria-label="Theme">
-    <button
-      v-for="t in themes"
-      :key="t.value"
-      :class="['btn', { active: currentTheme === t.value }]"
-      @click="setTheme(t.value)">
-      {{ t.label }}
-    </button>
-  </div>
+  <Button
+    :icon="['fas', 'circle-half-stroke']"
+    @click="toggleTheme"
+    :title="`Toggle to ${nextTheme.label}`"
+    class="theme-toggle"
+    text
+    rounded
+  />
 </template>
 
 <script lang="ts">
-import { defineComponent, ref, onMounted } from 'vue'
+import { defineComponent, ref, computed, onMounted } from 'vue'
+import Button from 'primevue/button'
+import { faCircleHalfStroke } from '@fortawesome/free-solid-svg-icons'
 
 export default defineComponent({
   name: 'ThemeToggle',
+  components: { Button },
   setup() {
-      const themes = [
-        { value: 'classic', label: 'Classic', icon: 'moon' },
-        { value: 'contrast', label: 'High Contrast', icon: 'sun' }
-      ]
-      const currentTheme = ref('classic')
+    const currentTheme = ref('classic')
+    const themes = ['classic', 'contrast']
+
+    const nextTheme = computed(() => {
+      const idx = themes.indexOf(currentTheme.value)
+      const next = themes[(idx + 1) % themes.length]
+      return { value: next, label: next === 'classic' ? 'Classic' : 'High Contrast' }
+    })
 
     function applyTheme(theme: string) {
       const root = document.documentElement
@@ -31,8 +36,8 @@ export default defineComponent({
       currentTheme.value = theme
     }
 
-    function setTheme(theme: string) {
-      applyTheme(theme)
+    function toggleTheme() {
+      applyTheme(nextTheme.value.value)
     }
 
     onMounted(() => {
@@ -44,19 +49,18 @@ export default defineComponent({
       applyTheme(prefersDark ? 'classic' : 'classic')
     })
 
-    function iconSvg(name: string) {
-      if (name === 'moon') return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" fill="currentColor"/></svg>'
-      if (name === 'sun') return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.76 4.84l-1.8-1.79L3.17 4.84l1.79 1.8 1.8-1.8zM1 13h3v-2H1v2zm10-9h2V1h-2v3zm7.04 2.05l1.79-1.8-1.79-1.79-1.8 1.8 1.8 1.79zM17 13h3v-2h-3v2zM12 7a5 5 0 100 10 5 5 0 000-10zm4.24 10.16l1.8 1.79 1.79-1.79-1.8-1.8-1.79 1.8zM12 23h2v-3h-2v3zM4.93 19.07l1.79 1.8 1.8-1.8-1.8-1.79-1.79 1.79z" fill="currentColor"/></svg>'
-      return ''
-    }
-
-    return { themes, currentTheme, setTheme, iconSvg }
+    return { currentTheme, nextTheme, toggleTheme, faCircleHalfStroke }
   }
 })
 </script>
 
 <style scoped>
-.theme-toggle { display:flex; gap:0.5rem; align-items:center }
-.btn { background:transparent; border:1px solid var(--neutral); color:var(--fg); padding:0.25rem 0.5rem; border-radius:6px; cursor:pointer; display:flex; align-items:center; gap:0.5rem }
-.btn.active { background:var(--primary); color:var(--neutral-light); border-color:var(--primary) }
+.theme-toggle :deep(.p-button) {
+  color: var(--fg) !important;
+  border: none !important;
+}
+.theme-toggle :deep(.p-button:hover) {
+  background: var(--primary) !important;
+  color: white !important;
+}
 </style>

@@ -1,6 +1,9 @@
 <template>
-  <section>
-    <h2>Character Creator</h2>
+  <section class="creator-section">
+    <div class="page-header">
+      <h1>Character Creator</h1>
+      <p>Design your D&amp;D 5e character from the ground up</p>
+    </div>
     <CharacterForm />
   </section>
 </template>
@@ -13,5 +16,24 @@ export default defineComponent({ components: { CharacterForm } })
 </script>
 
 <style scoped>
-h2 { margin-bottom: 1rem }
+.creator-section {
+  padding: 2rem 1rem;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.page-header h1 {
+  font-size: 2.5rem;
+  margin: 0 0 0.5rem 0;
+  color: var(--fg);
+}
+
+.page-header p {
+  font-size: 1.1rem;
+  color: var(--neutral);
+  margin: 0;
+}
 </style>

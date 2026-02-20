@@ -1,82 +1,144 @@
 <template>
-  <form @submit.prevent>
-    <label>
-      Name
-      <input v-model="name" placeholder="Enter character name" />
-    </label>
+  <div class="character-form">
+    <Card>
+      <template #title>Create Your Character</template>
+      <form @submit.prevent>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="name">Character Name</label>
+            <InputText
+              id="name"
+              v-model="name"
+              placeholder="Enter character name"
+              class="w-full"
+            />
+          </div>
 
-    <label>
-      Race
-      <select v-model="selected.race">
-        <option value="">Select race</option>
-        <option v-for="r in races" :key="r.index" :value="r.index">{{ r.name }}</option>
-      </select>
-    </label>
-    <div class="proficiencies" v-if="raceProficiencies.length">
-      <small><strong>Proficiencies:</strong> {{ raceProficiencies.map(p => p.name).join(', ') }}</small>
-    </div>
-    <div class="traits" v-if="raceTraits.length">
-      <small><strong>Traits:</strong> {{ raceTraits.map(t => t.name).join(', ') }}</small>
-    </div>
+          <div class="form-group">
+            <label for="race">Race</label>
+            <Dropdown
+              id="race"
+              v-model="selected.race"
+              :options="races"
+              option-label="name"
+              option-value="index"
+              placeholder="Select race"
+              class="w-full"
+            />
+            <div class="proficiencies" v-if="raceProficiencies.length">
+              <small><strong>Proficiencies:</strong> {{ raceProficiencies.map(p => p.name).join(', ') }}</small>
+            </div>
+            <div class="traits" v-if="raceTraits.length">
+              <small><strong>Traits:</strong> {{ raceTraits.map(t => t.name).join(', ') }}</small>
+            </div>
+          </div>
 
-    <label>
-      Class
-      <select v-model="selected.class">
-        <option value="">Select class</option>
-        <option v-for="c in classes" :key="c.index" :value="c.index">{{ c.name }}</option>
-      </select>
-    </label>
+          <div class="form-group">
+            <label for="class">Class</label>
+            <Dropdown
+              id="class"
+              v-model="selected.class"
+              :options="classes"
+              option-label="name"
+              option-value="index"
+              placeholder="Select class"
+              class="w-full"
+            />
+          </div>
 
-    <label v-if="subclasses.length">
-      Subclass
-      <select v-model="selected.subclass">
-        <option value="">Select subclass</option>
-        <option v-for="s in subclasses" :key="s.index" :value="s.index">{{ s.name }}</option>
-      </select>
-    </label>
+          <div class="form-group" v-if="subclasses.length">
+            <label for="subclass">Subclass</label>
+            <Dropdown
+              id="subclass"
+              v-model="selected.subclass"
+              :options="subclasses"
+              option-label="name"
+              option-value="index"
+              placeholder="Select subclass"
+              class="w-full"
+            />
+          </div>
 
-    <label>
-      Alignment
-      <select v-model="selected.alignment">
-        <option value="">Select alignment</option>
-        <option v-for="a in alignments" :key="a.index" :value="a.index">{{ a.name }}</option>
-      </select>
-    </label>
+          <div class="form-group">
+            <label for="alignment">Alignment</label>
+            <Dropdown
+              id="alignment"
+              v-model="selected.alignment"
+              :options="alignments"
+              option-label="name"
+              option-value="index"
+              placeholder="Select alignment"
+              class="w-full"
+            />
+          </div>
 
-    <fieldset class="languages">
-      <legend>Languages (choose up to 2)</legend>
-      <div class="language-list">
-        <label v-for="lg in languages" :key="lg.index" class="language-item">
-          <input
-            type="checkbox"
-            :value="lg.index"
-            :checked="selected.languages.includes(lg.index)"
-            @change="onLanguageToggle(lg.index)"
-            :disabled="selected.languages.length >= 2 && !selected.languages.includes(lg.index)"
-          />
-          {{ lg.name }}
-        </label>
+          <div class="form-group full-width">
+            <label>Languages (choose up to 2)</label>
+            <div class="language-list">
+              <div v-for="lg in languages" :key="lg.index" class="language-item">
+                <Checkbox
+                  :input-id="`lang-${lg.index}`"
+                  :value="lg.index"
+                  v-model="selected.languages"
+                  :disabled="selected.languages.length >= 2 && !selected.languages.includes(lg.index)"
+                  @change="onLanguageToggle(lg.index)"
+                />
+                <label :for="`lang-${lg.index}`">{{ lg.name }}</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </Card>
+
+    <Card class="summary-card">
+      <template #title>Character Summary</template>
+      <div class="summary">
+        <Divider />
+        <div class="summary-row">
+          <span class="summary-label">Name:</span>
+          <span class="summary-value">{{ name || '-' }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Race:</span>
+          <span class="summary-value">{{ findName(races, selected.race) }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Class:</span>
+          <span class="summary-value">{{ findName(classes, selected.class) }}</span>
+        </div>
+        <div class="summary-row" v-if="selected.subclass">
+          <span class="summary-label">Subclass:</span>
+          <span class="summary-value">{{ findName(subclasses, selected.subclass) }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Alignment:</span>
+          <span class="summary-value">{{ findName(alignments, selected.alignment) }}</span>
+        </div>
+        <div class="summary-row" v-if="selected.languages.length">
+          <span class="summary-label">Languages:</span>
+          <span class="summary-value">{{ selected.languages.map(l => findName(languages, l)).join(', ') }}</span>
+        </div>
+        <Divider />
+        <Button label="Create Character" icon="pi pi-check" class="mb-0" />
       </div>
-    </fieldset>
-
-    <div class="summary">
-      <h3>Summary</h3>
-      <p><strong>Name:</strong> {{ name || '-' }}</p>
-      <p><strong>Race:</strong> {{ findName(races, selected.race) }}</p>
-      <p><strong>Class:</strong> {{ findName(classes, selected.class) }}</p>
-      <p v-if="selected.subclass"><strong>Subclass:</strong> {{ findName(subclasses, selected.subclass) }}</p>
-      <p><strong>Alignment:</strong> {{ findName(alignments, selected.alignment) }}</p>
-      <p v-if="selected.languages && selected.languages.length"><strong>Languages:</strong> {{ selected.languages.map(l => findName(languages, l)).join(', ') }}</p>
-    </div>
-  </form>
+    </Card>
+  </div>
 </template>
 
 <script lang="ts">
 import { defineComponent, ref, onMounted, watch } from 'vue'
+import Card from 'primevue/card'
+import InputText from 'primevue/inputtext'
+import Dropdown from 'primevue/dropdown'
+import Checkbox from 'primevue/checkbox'
+import Divider from 'primevue/divider'
+import Button from 'primevue/button'
 import api from '@/api/api'
 
 export default defineComponent({
   name: 'CharacterForm',
+  components: { Card, InputText, Dropdown, Checkbox, Divider, Button },
   setup() {
     const name = ref('')
     const races = ref<any[]>([])
@@ -107,7 +169,6 @@ export default defineComponent({
 
     watch(() => selected.value.class, async (cls) => {
       if (!cls) { subclasses.value = [] ; return }
-      // fetch subclasses for the selected class using class-specific endpoint
       try {
         const sRes = await api.getSubclassesForClass(cls)
         subclasses.value = sRes.results || []
@@ -136,12 +197,8 @@ export default defineComponent({
     function onLanguageToggle(langIndex: string) {
       const idx = selected.value.languages.indexOf(langIndex)
       if (idx !== -1) {
-        // currently selected -> remove
         selected.value.languages.splice(idx, 1)
-        return
-      }
-      // not selected -> add only if under limit
-      if (selected.value.languages.length < 2) {
+      } else if (selected.value.languages.length < 2) {
         selected.value.languages.push(langIndex)
       }
     }
@@ -152,10 +209,109 @@ export default defineComponent({
 </script>
 
 <style scoped>
-form { display:grid; gap:0.75rem; max-width:640px }
-label { display:flex; flex-direction:column }
-select, input { padding:0.5rem; border-radius:6px; border:1px solid var(--neutral) }
-.summary { margin-top:1rem; background:var(--neutral-light); color:var(--neutral-dark); padding:0.75rem; border-radius:6px }
-.proficiencies small, .traits small { color: var(--neutral); }
-.languages .language-item { display:block; margin:0.25rem 0 }
+.character-form {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-group label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--fg);
+}
+
+.proficiencies,
+.traits {
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  background: var(--neutral-light);
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+.language-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.language-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.language-item label {
+  font-weight: normal;
+  margin: 0;
+}
+
+.summary-card {
+  grid-row: 1;
+  height: fit-content;
+  position: sticky;
+  top: 2rem;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  font-size: 0.95rem;
+}
+
+.summary-label {
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.summary-value {
+  color: var(--neutral);
+  text-align: right;
+}
+
+@media (max-width: 768px) {
+  .character-form {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .language-list {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-card {
+    position: static;
+  }
+}
 </style>
