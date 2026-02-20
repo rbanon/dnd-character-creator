@@ -7,6 +7,7 @@
     </div>
     <nav>
       <router-link to="/create">Create</router-link>
+      <router-link to="/wiki">Wiki</router-link>
       <router-link to="/rules">Rules</router-link>
       <router-link to="/combat">Combat</router-link>
       <router-link to="/about">About</router-link>

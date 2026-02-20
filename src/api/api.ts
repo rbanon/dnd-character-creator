@@ -29,5 +29,10 @@ export async function getSpellcasting(classIndex: string) {
   }
 }
 export async function getSubclassDetails(subclassIndex: string) { return fetchList(`subclasses/${subclassIndex}`) }
+export async function getRaceDetails(raceIndex: string) { return fetchList(`races/${raceIndex}`) }
+export async function getClassDetails(classIndex: string) { return fetchList(`classes/${classIndex}`) }
+export async function getClassProficiencies(classIndex: string) { return fetchList(`classes/${classIndex}/proficiencies`) }
+export async function getClassFeatures(classIndex: string) { return fetchList(`classes/${classIndex}/features`) }
+export async function getClassSubclasses(classIndex: string) { return fetchList(`classes/${classIndex}/subclasses`) }
 
-export default { getRaces, getClasses, getSubclassesForClass, getRuleSections, getConditions, getDamageTypes, getMagicSchools, getAlignments, getAlignment, getLanguages, getLanguage, getRaceProficiencies, getRaceTraits, getSpellcasting, getSubclassDetails }
+export default { getRaces, getClasses, getSubclassesForClass, getRuleSections, getConditions, getDamageTypes, getMagicSchools, getAlignments, getAlignment, getLanguages, getLanguage, getRaceProficiencies, getRaceTraits, getSpellcasting, getSubclassDetails, getRaceDetails, getClassDetails, getClassProficiencies, getClassFeatures, getClassSubclasses }
