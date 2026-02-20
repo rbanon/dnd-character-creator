@@ -259,8 +259,8 @@ export default defineComponent({
 
 <style scoped>
 .character-form {
-  margin: 2rem auto;
-  padding: 0 1rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
   max-width: 1400px;
 }
 
@@ -276,12 +276,21 @@ export default defineComponent({
   border: 1px solid var(--neutral);
   border-radius: 8px;
   padding: 2rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.form-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .form-card h2 {
   margin: 0 0 1.5rem 0;
-  color: var(--fg);
+  color: var(--primary);
   font-size: 1.5rem;
+  border-bottom: 2px solid var(--primary);
+  padding-bottom: 0.75rem;
 }
 
 .form-grid {
@@ -309,39 +318,48 @@ export default defineComponent({
 input[type="text"],
 select,
 input[type="checkbox"] {
-  padding: 0.5rem;
-  border: 1px solid var(--neutral);
-  border-radius: 4px;
+  padding: 0.65rem 0.75rem;
+  border: 2px solid var(--neutral);
+  border-radius: 6px;
   background: var(--bg);
   color: var(--fg);
   font-size: 1rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 input[type="text"]:focus,
 select:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(138, 75, 243, 0.1);
+  box-shadow: 0 0 0 3px rgba(138, 75, 243, 0.1);
+}
+
+input[type="checkbox"] {
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
 }
 
 .languages {
-  border: 1px solid var(--neutral);
-  border-radius: 4px;
-  padding: 1rem;
+  border: 2px solid var(--primary);
+  border-radius: 6px;
+  padding: 1.25rem;
   margin: 0;
+  background: var(--bg);
 }
 
 .languages legend {
   font-weight: 600;
   padding: 0 0.5rem;
   color: var(--fg);
+  font-size: 1rem;
 }
 
 .language-list {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 0.75rem;
-  margin-top: 0.5rem;
+  margin-top: 0.75rem;
 }
 
 .language-item {
@@ -349,23 +367,35 @@ select:focus {
   align-items: center;
   gap: 0.5rem;
   font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.language-item input[type="checkbox"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .create-btn {
   width: 100%;
-  padding: 0.75rem;
-  background: var(--primary);
+  padding: 0.85rem;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   font-weight: 600;
   cursor: pointer;
   font-size: 1rem;
-  transition: background 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 2px 8px rgba(138, 75, 243, 0.3);
 }
 
 .create-btn:hover {
-  background: var(--secondary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(138, 75, 243, 0.5);
+}
+
+.create-btn:active {
+  transform: translateY(0);
 }
 
 /* Info Card Styles */
@@ -378,6 +408,7 @@ select:focus {
   overflow-y: auto;
   position: sticky;
   top: 2rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .info-card h3 {
@@ -402,8 +433,9 @@ select:focus {
 
 .card-section h4 {
   margin: 0 0 0.75rem 0;
-  color: var(--fg);
+  color: var(--primary);
   font-size: 1rem;
+  font-weight: 600;
 }
 
 .info-group {
@@ -417,11 +449,19 @@ select:focus {
   font-size: 0.9rem;
 }
 
+.info-group p {
+  margin: 0 0 0.5rem 0;
+  color: var(--neutral);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
 .list {
   margin: 0;
   padding-left: 1.5rem;
   color: var(--neutral);
   font-size: 0.9rem;
+  list-style: square;
 }
 
 .list li {
@@ -431,8 +471,9 @@ select:focus {
 .desc {
   margin: 0 0 0.5rem 0;
   color: var(--neutral);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   line-height: 1.5;
+  font-style: italic;
 }
 
 .desc:last-child {
@@ -493,7 +534,7 @@ select:focus {
 
 .modal-header h2 {
   margin: 0;
-  color: var(--fg);
+  color: var(--primary);
   font-size: 1.25rem;
 }
 
@@ -550,9 +591,9 @@ select:focus {
 .btn-cancel,
 .btn-confirm {
   flex: 1;
-  padding: 0.75rem;
+  padding: 0.85rem;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   font-weight: 600;
   cursor: pointer;
   font-size: 1rem;
@@ -570,12 +611,14 @@ select:focus {
 }
 
 .btn-confirm {
-  background: var(--primary);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
   color: white;
+  box-shadow: 0 2px 8px rgba(138, 75, 243, 0.3);
 }
 
 .btn-confirm:hover {
-  background: var(--secondary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(138, 75, 243, 0.5);
 }
 
 @media (max-width: 1024px) {
@@ -592,7 +635,11 @@ select:focus {
 
 @media (max-width: 768px) {
   .character-form {
-    margin: 1rem auto;
+    padding: 1rem;
+  }
+
+  .form-card {
+    padding: 1.5rem;
   }
 
   .form-grid {
@@ -605,6 +652,10 @@ select:focus {
 
   .modal-content {
     width: 95%;
+  }
+
+  .form-group label {
+    font-size: 0.85rem;
   }
 }
 </style>
